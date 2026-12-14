@@ -1,4 +1,7 @@
-# dice [![CI](https://github.com/winebarrel/dice/actions/workflows/ci.yml/badge.svg)](https://github.com/winebarrel/dice/actions/workflows/ci.yml) [![AI Generated](https://img.shields.io/badge/AI%20Generated-Claude-orange?logo=anthropic)](https://claude.com/product/claude-code)
+# dice
+
+[![CI](https://github.com/winebarrel/dice/actions/workflows/ci.yml/badge.svg)](https://github.com/winebarrel/dice/actions/workflows/ci.yml)
+[![AI Generated](https://img.shields.io/badge/AI%20Generated-Claude-orange?logo=anthropic)](https://claude.com/product/claude-code)
 
 A macOS command-line tool that rolls dice across your desktop and prints the sum.
 
