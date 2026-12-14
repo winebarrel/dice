@@ -131,6 +131,14 @@ final class Roller: NSObject, NSApplicationDelegate {
         let w = size.width / pointsPerUnit
         let d = size.height / pointsPerUnit
 
+        addCamera(to: scene, depth: d)
+        addLights(to: scene, width: w, depth: d)
+        addBounds(to: scene, width: w, depth: d)
+        addDice(to: scene, width: w, depth: d)
+        return scene
+    }
+
+    func addCamera(to scene: SCNScene, depth d: CGFloat) {
         let fov: CGFloat = 30
         let camera = SCNCamera()
         camera.fieldOfView = fov
@@ -143,7 +151,9 @@ final class Roller: NSObject, NSApplicationDelegate {
         cameraNode.position = SCNVector3(0, height, 0)
         cameraNode.eulerAngles = SCNVector3(-CGFloat.pi / 2, 0, 0)
         scene.rootNode.addChildNode(cameraNode)
+    }
 
+    func addLights(to scene: SCNScene, width w: CGFloat, depth d: CGFloat) {
         let ambient = SCNNode()
         ambient.light = SCNLight()
         ambient.light!.type = .ambient
@@ -167,7 +177,10 @@ final class Roller: NSObject, NSApplicationDelegate {
         sun.position = SCNVector3(0, 30, 0)
         sun.eulerAngles = SCNVector3(-CGFloat.pi / 2 + 0.35, 0.3, 0)
         scene.rootNode.addChildNode(sun)
+    }
 
+    // Floor and walls along the screen edges.
+    func addBounds(to scene: SCNScene, width w: CGFloat, depth d: CGFloat) {
         // Invisible floor that only receives shadows.
         let plane = SCNPlane(width: w * 2, height: d * 2)
         plane.firstMaterial!.lightingModel = .shadowOnly
@@ -182,19 +195,19 @@ final class Roller: NSObject, NSApplicationDelegate {
         scene.rootNode.addChildNode(floor)
 
         let wallH: CGFloat = 40
-        let walls: [(SCNVector3, CGFloat, CGFloat)] = [
-            (SCNVector3(-w / 2 - 0.5, wallH / 2, 0), 1, d + 2),
-            (SCNVector3(w / 2 + 0.5, wallH / 2, 0), 1, d + 2),
-            (SCNVector3(0, wallH / 2, -d / 2 - 0.5), w + 2, 1),
-            (SCNVector3(0, wallH / 2, d / 2 + 0.5), w + 2, 1),
+        let walls = [
+            staticBox(width: 1, height: wallH, length: d + 2, at: SCNVector3(-w / 2 - 0.5, wallH / 2, 0)),
+            staticBox(width: 1, height: wallH, length: d + 2, at: SCNVector3(w / 2 + 0.5, wallH / 2, 0)),
+            staticBox(width: w + 2, height: wallH, length: 1, at: SCNVector3(0, wallH / 2, -d / 2 - 0.5)),
+            staticBox(width: w + 2, height: wallH, length: 1, at: SCNVector3(0, wallH / 2, d / 2 + 0.5)),
         ]
-        for (pos, bw, bl) in walls {
-            let wall = staticBox(width: bw, height: wallH, length: bl)
-            wall.position = pos
+        for wall in walls {
             wall.physicsBody!.restitution = 0.6
             scene.rootNode.addChildNode(wall)
         }
+    }
 
+    func addDice(to scene: SCNScene, width w: CGFloat, depth d: CGFloat) {
         let materials = faceValues.map { v -> SCNMaterial in
             let m = SCNMaterial()
             m.diffuse.contents = faceImage(v)
@@ -236,11 +249,11 @@ final class Roller: NSObject, NSApplicationDelegate {
         }
         stillTime = Array(repeating: 0, count: n)
         lastPose = Array(repeating: nil, count: n)
-        return scene
     }
 
-    func staticBox(width: CGFloat, height: CGFloat, length: CGFloat) -> SCNNode {
+    func staticBox(width: CGFloat, height: CGFloat, length: CGFloat, at position: SCNVector3 = SCNVector3(0, 0, 0)) -> SCNNode {
         let node = SCNNode()
+        node.position = position
         let shape = SCNPhysicsShape(geometry: SCNBox(width: width, height: height, length: length, chamferRadius: 0))
         node.physicsBody = SCNPhysicsBody(type: .static, shape: shape)
         return node
