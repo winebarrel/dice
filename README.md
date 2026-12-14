@@ -25,9 +25,11 @@ cp "$(swift build -c release --arch arm64 --show-bin-path)/dice" /usr/local/bin/
 ## Usage
 
 ```
-usage: dice [-v] [N]
-  N     number of dice (1-10, default 1)
-  -v    print each face as well as the sum
+usage: dice [-v] [--faces A,B,C,D,E,F] [N]
+  N        number of dice (1-10, default 1)
+  -v       print each face as well as the result
+  --faces  six comma-separated labels for faces 1-6; prints the labels
+           of the dice joined from left to right instead of the sum
 ```
 
 ```sh
@@ -36,6 +38,17 @@ $ dice 3
 $ dice -v 3
 2 4 5 = 11
 ```
+
+With `--faces`, the dice show your labels instead of pips, and the labels of the dice are joined from left to right as they lie on screen:
+
+```sh
+$ dice --faces あ,い,う,え,お,ん 3
+うあん
+$ dice -v --faces A,B,C,D,E,F 3
+A A D = AAD
+```
+
+A label cannot contain a comma.
 
 ## Development
 
