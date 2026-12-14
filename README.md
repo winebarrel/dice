@@ -10,13 +10,13 @@ macOS 13 or later.
 
 ## Installation
 
-Download `dice.zip` from the [Releases](https://github.com/winebarrel/dice/releases) page, unzip it and put `dice` somewhere on your `PATH`. The binary is universal (Apple Silicon and Intel), signed and notarized.
+Download `dice.zip` from the [Releases](https://github.com/winebarrel/dice/releases) page, unzip it and put `dice` somewhere on your `PATH`. The binary runs on Apple Silicon and is signed and notarized.
 
 To build from source:
 
 ```sh
 make release-build
-cp "$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/dice" /usr/local/bin/
+cp "$(swift build -c release --arch arm64 --show-bin-path)/dice" /usr/local/bin/
 ```
 
 ## Usage
@@ -41,7 +41,7 @@ make build   # debug build
 make lint    # swiftlint --strict
 ```
 
-`make dist` builds a universal release binary, signs it with your Developer ID Application certificate, notarizes it and writes `dist/dice.zip` and `dist/checksum.txt`. Before the first run, store notarization credentials in the keychain:
+`make dist` builds a release binary, signs it with your Developer ID Application certificate, notarizes it and writes `dist/dice.zip` and `dist/checksum.txt`. Before the first run, store notarization credentials in the keychain:
 
 ```sh
 xcrun notarytool store-credentials dice

@@ -1,4 +1,4 @@
-SWIFT_BUILD       := swift build -c release --arch arm64 --arch x86_64
+SWIFT_BUILD       := swift build -c release --arch arm64
 BIN_DIR            = $(shell $(SWIFT_BUILD) --show-bin-path)
 BIN                = $(BIN_DIR)/dice
 DIST_DIR          := dist
@@ -22,7 +22,7 @@ build:
 lint:
 	swiftlint --strict
 
-# Universal binary for Apple Silicon and Intel.
+# Apple Silicon only. macOS 27 dropped Intel support.
 .PHONY: release-build
 release-build:
 	$(SWIFT_BUILD)
