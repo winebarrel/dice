@@ -51,7 +51,3 @@ xcrun notarytool store-credentials dice
 ```
 
 Set `CODESIGN_IDENTITY` or `NOTARY_PROFILE` to use a different certificate or profile.
-
-## License
-
-[CC0 1.0](LICENSE)
