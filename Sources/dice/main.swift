@@ -3,46 +3,89 @@ import SceneKit
 
 let maxDice = 10
 let usage = """
-    usage: dice [-v] [N]
-      N     number of dice (1-\(maxDice), default 1)
-      -v    print each face as well as the sum
+    usage: dice [-v] [--faces A,B,C,D,E,F] [N]
+      N        number of dice (1-\(maxDice), default 1)
+      -v       print each face as well as the result
+      --faces  six comma-separated labels for faces 1-6; prints the labels
+               of the dice joined from left to right instead of the sum
     """
 
 struct Options {
     var count = 1
     var verbose = false
+    var faces: [String]?
+}
+
+func usageError() -> Never {
+    FileHandle.standardError.write(Data((usage + "\n").utf8))
+    exit(2)
 }
 
 func parseArgs() -> Options {
     var opts = Options()
-    for arg in CommandLine.arguments.dropFirst() {
+    var args = CommandLine.arguments.dropFirst()
+    while let arg = args.popFirst() {
         switch arg {
         case "-v", "--verbose":
             opts.verbose = true
         case "-h", "--help":
             print(usage)
             exit(0)
+        case "--faces":
+            guard let value = args.popFirst() else { usageError() }
+            let faces = value.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
+            guard faces.count == 6, faces.allSatisfy({ !$0.isEmpty }) else { usageError() }
+            opts.faces = faces
         default:
-            guard let n = Int(arg), (1...maxDice).contains(n) else {
-                FileHandle.standardError.write(Data((usage + "\n").utf8))
-                exit(2)
-            }
+            guard let n = Int(arg), (1...maxDice).contains(n) else { usageError() }
             opts.count = n
         }
     }
     return opts
 }
 
-// Face texture with pips. The 1 face uses a larger red pip.
-func faceImage(_ n: Int) -> CGImage {
-    let size = 256
-    let s = Double(size)
+func makeContext(size: Int) -> CGContext {
     let ctx = CGContext(
         data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
         space: CGColorSpace(name: CGColorSpace.sRGB)!,
         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
     ctx.setFillColor(CGColor(red: 0.97, green: 0.97, blue: 0.95, alpha: 1))
-    ctx.fill(CGRect(x: 0, y: 0, width: s, height: s))
+    ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
+    return ctx
+}
+
+// Face texture with a text label, shrunk to fit the face.
+func labelImage(_ label: String) -> CGImage {
+    let size = 256
+    let s = CGFloat(size)
+    let ctx = makeContext(size: size)
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
+
+    func attributed(_ fontSize: CGFloat) -> NSAttributedString {
+        NSAttributedString(string: label, attributes: [
+            .font: NSFont.boldSystemFont(ofSize: fontSize),
+            .foregroundColor: NSColor(white: 0.08, alpha: 1),
+        ])
+    }
+    var text = attributed(s * 0.6)
+    let bounds = text.size()
+    let scale = min(1, s * 0.8 / bounds.width, s * 0.8 / bounds.height)
+    if scale < 1 {
+        text = attributed(s * 0.6 * scale)
+    }
+    let fitted = text.size()
+    text.draw(at: CGPoint(x: (s - fitted.width) / 2, y: (s - fitted.height) / 2))
+
+    NSGraphicsContext.restoreGraphicsState()
+    return ctx.makeImage()!
+}
+
+// Face texture with pips. The 1 face uses a larger red pip.
+func faceImage(_ n: Int) -> CGImage {
+    let size = 256
+    let s = Double(size)
+    let ctx = makeContext(size: size)
 
     let lo = 0.25, mid = 0.5, hi = 0.75
     let pips: [Int: [(Double, Double)]] = [
@@ -210,7 +253,11 @@ final class Roller: NSObject, NSApplicationDelegate {
     func addDice(to scene: SCNScene, width w: CGFloat, depth d: CGFloat) {
         let materials = faceValues.map { v -> SCNMaterial in
             let m = SCNMaterial()
-            m.diffuse.contents = faceImage(v)
+            if let faces = opts.faces {
+                m.diffuse.contents = labelImage(faces[v - 1])
+            } else {
+                m.diffuse.contents = faceImage(v)
+            }
             m.lightingModel = .blinn
             m.specular.contents = NSColor(white: 0.6, alpha: 1)
             m.shininess = 0.4
@@ -312,18 +359,22 @@ final class Roller: NSObject, NSApplicationDelegate {
         }
 
         timer?.invalidate()
-        let values = dice.map { topFace($0).value }
+        // Read the dice from left to right as they appear on screen.
+        let values = dice
+            .sorted { $0.presentation.worldPosition.x < $1.presentation.worldPosition.x }
+            .map { topFace($0).value }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             self.finish(values)
         }
     }
 
     func finish(_ values: [Int]) {
-        let sum = values.reduce(0, +)
+        let labels = values.map { opts.faces?[$0 - 1] ?? String($0) }
+        let result = opts.faces == nil ? String(values.reduce(0, +)) : labels.joined()
         if opts.verbose {
-            print(values.map(String.init).joined(separator: " ") + " = \(sum)")
+            print(labels.joined(separator: " ") + " = " + result)
         } else {
-            print(sum)
+            print(result)
         }
         fflush(stdout)
         exit(0)
