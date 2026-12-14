@@ -5,6 +5,8 @@
 
 A macOS command-line tool that rolls dice across your desktop and prints the sum.
 
+![demo](https://github.com/user-attachments/assets/826d6ce7-1014-4147-932e-f913e095a0e7)
+
 The dice tumble over whatever is on screen, bounce off the screen edges and settle. When they stop, the window closes and the result goes to stdout. The window ignores clicks, so you can keep working while the dice roll.
 
 ## Requirements
