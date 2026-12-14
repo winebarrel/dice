@@ -19,7 +19,7 @@ jobs:
       - name: Install SwiftLint
         run: brew install swiftlint
       - name: Run SwiftLint
-        run: swiftlint --strict
+        run: make lint
 
   build:
     name: Build
@@ -27,4 +27,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Build
-        run: swift build
+        run: make build
