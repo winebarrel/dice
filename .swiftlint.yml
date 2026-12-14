@@ -1,0 +1,15 @@
+excluded:
+  - .build
+
+disabled_rules:
+  - line_length
+  - nesting
+
+# Geometry code uses short names like x, y, w, d.
+identifier_name:
+  min_length:
+    warning: 1
+    error: 1
+
+trailing_comma:
+  mandatory_comma: true
