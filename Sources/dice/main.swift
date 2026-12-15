@@ -6,7 +6,7 @@ let usage = """
     usage: dice [-v] [--faces A,B,C,D,E,F] [N]
       N        number of dice (1-\(maxDice), default 1)
       -v       print each face as well as the result
-      --faces  six comma-separated labels for faces 1-6; prints the labels
+      --faces  up to six comma-separated labels for the faces; prints the labels
                of the dice joined from left to right instead of the sum
     """
 
@@ -33,8 +33,14 @@ func parseArgs() -> Options {
             exit(0)
         case "--faces":
             guard let value = args.popFirst() else { usageError() }
-            let faces = value.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
-            guard faces.count == 6, faces.allSatisfy({ !$0.isEmpty }) else { usageError() }
+            let labels = value.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
+            guard labels.count <= 6, labels.allSatisfy({ !$0.isEmpty }) else { usageError() }
+            // Fill missing faces by repeating the labels. Which labels get an extra face is
+            // random, so every label is equally likely over many runs.
+            var faces = labels
+            while faces.count < 6 {
+                faces += labels.shuffled().prefix(6 - faces.count)
+            }
             opts.faces = faces
         default:
             guard let n = Int(arg), (1...maxDice).contains(n) else { usageError() }

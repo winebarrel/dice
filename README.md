@@ -30,7 +30,7 @@ cp "$(swift build -c release --arch arm64 --show-bin-path)/dice" /usr/local/bin/
 usage: dice [-v] [--faces A,B,C,D,E,F] [N]
   N        number of dice (1-10, default 1)
   -v       print each face as well as the result
-  --faces  six comma-separated labels for faces 1-6; prints the labels
+  --faces  up to six comma-separated labels for the faces; prints the labels
            of the dice joined from left to right instead of the sum
 ```
 
@@ -48,6 +48,13 @@ $ dice --faces あ,い,う,え,お,ん 3
 うあん
 $ dice -v --faces A,B,C,D,E,F 3
 A A D = AAD
+```
+
+With fewer than six labels, the remaining faces repeat them. If the labels don't divide evenly into six faces, the ones that get an extra face are picked at random on each run:
+
+```sh
+$ dice --faces Yes,No
+No
 ```
 
 A label cannot contain a comma.
